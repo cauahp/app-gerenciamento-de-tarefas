@@ -4,23 +4,51 @@ services:
     container_name: tarefas_postgres
     environment:
       POSTGRES_USER: admin
-      POSTGRES_PASSWORD: admin123
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD no arquivo .env}
       POSTGRES_DB: tarefas_auth
     ports:
       - "127.0.0.1:5432:5432"
     volumes:
       - dados_usuarios:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          PGPASSWORD="$${POSTGRES_PASSWORD}" psql -X -w -h usuarios
+          -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}" -c 'SELECT 1' >/dev/null
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
 
   tarefas:
     image: mongo:7
     container_name: tarefas_mongo
     environment:
       MONGO_INITDB_ROOT_USERNAME: admin
-      MONGO_INITDB_ROOT_PASSWORD: admin123
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD:?Defina MONGO_INITDB_ROOT_PASSWORD no arquivo .env}
     ports:
       - "127.0.0.1:27017:27017"
     volumes:
       - dados_tarefas:/data/db
+    healthcheck:
+      test:
+        - CMD
+        - mongosh
+        - --quiet
+        - --norc
+        - --host
+        - tarefas
+        - --eval
+        - >-
+          const admin = db.getSiblingDB('admin');
+          admin.auth(process.env.MONGO_INITDB_ROOT_USERNAME, process.env.MONGO_INITDB_ROOT_PASSWORD);
+          const users = admin.runCommand({ connectionStatus: 1 }).authInfo.authenticatedUsers;
+          if (!users.length || admin.runCommand({ ping: 1 }).ok !== 1) quit(1);
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
 
 volumes:
   dados_usuarios:

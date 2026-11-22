@@ -29,20 +29,39 @@ O princípio da responsabilidade única (SRP) orienta a divisão das camadas. Po
 
 ## Como executar
 
-Com o Docker em execução e o Docker Compose instalado, abra um terminal na raiz do projeto. Para iniciar os bancos em segundo plano e conferir o estado dos contêineres, execute os dois comandos abaixo.
+Com o Docker em execução e o Docker Compose instalado, abra um terminal na raiz do projeto. Se ainda não houver um arquivo `.env`, crie a cópia local (comando para PowerShell, Linux ou macOS).
 
 ```sh
-docker compose up -d
+cp .env.example .env
+```
+
+Gere duas senhas longas e diferentes em um gerenciador de senhas. No `.env`, preencha `POSTGRES_PASSWORD` e `MONGO_INITDB_ROOT_PASSWORD`. Coloque cada valor entre aspas simples se contiver caracteres como `$` ou `#`. O Git ignora o `.env`. O Compose exige que ambos os valores estejam preenchidos.
+
+Se você já executou a versão anterior, siga primeiro a seção **Trocar as senhas de bancos existentes**. Para uma instalação nova, execute os comandos abaixo.
+
+```sh
+docker compose up -d --wait
 docker compose ps
 ```
 
-| Serviço | Endereço local | Usuário | Senha de desenvolvimento | Banco de autenticação |
-| --- | --- | --- | --- | --- |
-| PostgreSQL | `127.0.0.1:5432` | `admin` | `admin123` | `tarefas_auth` |
-| MongoDB | `127.0.0.1:27017` | `admin` (raiz) | `admin123` | `admin` |
+Os dois serviços devem aparecer como `healthy`. O PostgreSQL conecta pela rede do Compose com a senha configurada e executa `SELECT 1`. O MongoDB autentica o usuário, verifica a sessão e executa um `ping`.
+
+| Serviço | Endereço local | Usuário | Banco de autenticação |
+| --- | --- | --- | --- |
+| PostgreSQL | `127.0.0.1:5432` | `admin` | `tarefas_auth` |
+| MongoDB | `127.0.0.1:27017` | `admin` (raiz) | `admin` |
 
 Para encerrar os contêineres, execute o comando abaixo. Os volumes preservam os dados para a próxima execução.
 
 ```sh
 docker compose down
 ```
+
+### Trocar as senhas de bancos existentes
+
+Quem já iniciou os bancos deve fazer a troca em cada instalação. Os volumes guardam as credenciais antigas, mesmo após editar o `.env`. Os passos abaixo preservam os dados.
+
+1. Preencha o `.env` com as duas novas senhas e execute `docker compose up -d`. Um serviço com a senha antiga pode aparecer como `unhealthy` até a troca.
+2. Abra o PostgreSQL com `docker compose exec usuarios psql -h usuarios -U admin -d tarefas_auth -W`. Informe a senha **atual** quando solicitado. No prompt do `psql`, execute `\password admin`, digite a **nova** senha do PostgreSQL duas vezes e saia com `\q`.
+3. Abra o MongoDB com `docker compose exec tarefas mongosh --host 127.0.0.1 --username admin --authenticationDatabase admin --password`. Informe a senha **atual** quando solicitado. No shell, execute `db.getSiblingDB("admin").changeUserPassword("admin", passwordPrompt())`, digite a **nova** senha do MongoDB e saia com `exit`.
+4. Execute `docker compose up -d --wait` e `docker compose ps`. Confira se ambos exibem `healthy`. Se apenas um banco já existia, troque a senha somente nele.
