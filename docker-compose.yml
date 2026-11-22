@@ -1,0 +1,27 @@
+services:
+  usuarios:
+    image: postgres:16
+    container_name: tarefas_postgres
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: admin123
+      POSTGRES_DB: tarefas_auth
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - dados_usuarios:/var/lib/postgresql/data
+
+  tarefas:
+    image: mongo:7
+    container_name: tarefas_mongo
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: admin123
+    ports:
+      - "127.0.0.1:27017:27017"
+    volumes:
+      - dados_tarefas:/data/db
+
+volumes:
+  dados_usuarios:
+  dados_tarefas:
