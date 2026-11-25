@@ -1,0 +1,16 @@
+generator cliente {
+  provider = "prisma-client-js"
+}
+
+datasource banco {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Usuario {
+  id       String   @id @default(uuid()) @banco.Uuid
+  nome     String
+  email    String   @unique
+  senhaHash String
+  criadoEm DateTime @default(now())
+}
