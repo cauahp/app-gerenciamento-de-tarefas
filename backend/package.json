@@ -7,7 +7,10 @@
     "dev": "tsx watch src/servidor.ts",
     "build": "prisma generate && tsc",
     "start": "node dist/servidor.js",
-    "test": "tsx --test testes/autenticacao.test.ts testes/autenticacao-http.test.ts"
+    "test": "tsx --test testes/autenticacao.test.ts testes/autenticacao-http.test.ts",
+    "test:interface": "tsx --test testes/interface-http.test.ts",
+    "test:mongo": "tsx --test testes/tarefas-mongo.test.ts",
+    "test:tarefas": "tsx --test testes/tarefas-http.test.ts"
   },
   "dependencies": {
     "@prisma/client": "^6.19.0",

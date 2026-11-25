@@ -59,25 +59,6 @@ testar("rota de perfil exige token válido e retorna apenas dados públicos", as
       verificar.equal(resposta.status, 404);
       verificar.deepEqual(await resposta.json(), { mensagem: "Usuário não encontrado." });
     });
-
-    await contexto.test("página de autenticação e arquivos estáticos são servidos", async () => {
-      const baseUrl = `http://127.0.0.1:${endereco.port}`;
-      const pagina = await fetch(baseUrl);
-      verificar.equal(pagina.status, 200);
-      verificar.match(pagina.headers.get("content-type") ?? "", /text\/html/);
-      const html = await pagina.text();
-      verificar.match(html, /id="form-login"/);
-      verificar.match(html, /id="form-cadastro"/);
-
-      const [estilo, script] = await Promise.all([
-        fetch(`${baseUrl}/style.css`),
-        fetch(`${baseUrl}/app.js`)
-      ]);
-      verificar.equal(estilo.status, 200);
-      verificar.match(estilo.headers.get("content-type") ?? "", /text\/css/);
-      verificar.equal(script.status, 200);
-      verificar.match(script.headers.get("content-type") ?? "", /javascript/);
-    });
   } finally {
     await new Promise<void>((resolver, rejeitar) => {
       servidor.close(erro => erro ? rejeitar(erro) : resolver());

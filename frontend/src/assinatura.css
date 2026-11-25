@@ -1,0 +1,37 @@
+.assinatura-weekplan { width: min(100%, 280px); }
+.assinatura-marca { display: flex; align-items: center; gap: 10px; }
+.assinatura-check {
+  width: 40px; flex: 0 0 40px;
+  fill: none; stroke: var(--accent); stroke-width: 2;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+.assinatura-nome { display: block; width: min(100%, 218px); min-width: 0; height: auto; aspect-ratio: 218 / 76; }
+.assinatura-nome text { font-family: "Caveat", cursive; font-size: 54px; font-weight: 500; }
+.assinatura-tinta { fill: var(--text); }
+.assinatura-tinta tspan { fill: var(--accent); }
+.assinatura-contorno { fill: none; stroke: var(--text); stroke-width: 1; opacity: 0; }
+.assinatura-contorno tspan { stroke: var(--accent); }
+.assinatura-sublinhado { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linecap: round; }
+.assinatura-apoio {
+  margin: 0 0 0 50px;
+  font: 600 11px/1.4 var(--sans);
+  letter-spacing: .14em; text-transform: uppercase;
+  color: color-mix(in srgb, var(--text) 66%, var(--paper));
+}
+.apresentacao:has(.assinatura-weekplan) { gap: clamp(30px, 4vw, 48px); }
+@media (prefers-reduced-motion: no-preference) {
+  .assinatura-contorno {
+    stroke-dasharray: 155;
+    animation: contornar-weekplan 1800ms var(--ease) both, apagar-contorno 400ms ease 1800ms both;
+  }
+  .assinatura-tinta { animation: preencher-weekplan 400ms ease 1800ms both; }
+  .assinatura-sublinhado { stroke-dasharray: 1; animation: tracejar-caderno 600ms var(--ease) 2200ms both; }
+}
+@keyframes contornar-weekplan { from { stroke-dashoffset: 155; } to { stroke-dashoffset: 0; } }
+@keyframes apagar-contorno { from { opacity: 1; } to { opacity: 0; } }
+@keyframes preencher-weekplan { from { opacity: 0; } to { opacity: 1; } }
+@media (max-width: 720px) {
+  .assinatura-weekplan { width: min(100%, 210px); }
+  .assinatura-check { flex-basis: 32px; width: 32px; }
+  .assinatura-apoio { margin-inline-start: 42px; }
+}
