@@ -1,4 +1,4 @@
-import { useCallback as usarRetorno, useEffect as usarEfeito, useState as usarEstado } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Apresentacao } from "./Apresentacao";
 import { FormularioAutenticacao } from "./FormularioAutenticacao";
 import { PainelUsuario } from "./PainelUsuario";
@@ -7,22 +7,22 @@ import { consultarPerfil } from "./autenticacaoApi";
 const chaveToken = "token";
 
 export function Aplicacao() {
-  const [token, definirToken] = usarEstado(() => sessionStorage.getItem(chaveToken));
-  const [perfil, definirPerfil] = usarEstado(null);
-  const [mensagem, definirMensagem] = usarEstado(null);
+  const [token, definirToken] = useState(() => sessionStorage.getItem(chaveToken));
+  const [perfil, definirPerfil] = useState(null);
+  const [mensagem, definirMensagem] = useState(null);
 
-  const encerrarSessao = usarRetorno(aviso => {
+  const encerrarSessao = useCallback(aviso => {
     sessionStorage.removeItem(chaveToken);
     definirToken(null);
     definirPerfil(null);
     definirMensagem(aviso);
   }, []);
 
-  const expirarSessao = usarRetorno(() => {
+  const expirarSessao = useCallback(() => {
     encerrarSessao({ texto: "Sua sessão terminou. Entre novamente para continuar.", tipo: "erro" });
   }, [encerrarSessao]);
 
-  usarEfeito(() => {
+  useEffect(() => {
     if (!token) return;
 
     const consulta = new AbortController();
@@ -64,10 +64,10 @@ export function Aplicacao() {
         <div className="espiral-caderno" aria-hidden="true">
           {Array.from({ length: 12 }, (_, indice) => <span key={indice} />)}
         </div>
-      <Apresentacao />
-      {token
-        ? <div className="cartao" role="status">Verificando sua sessão…</div>
-        : <FormularioAutenticacao aoEntrar={iniciarSessao} mensagem={mensagem} definirMensagem={definirMensagem} />}
+        <Apresentacao />
+        {token
+          ? <div className="cartao" role="status">Verificando sua sessão…</div>
+          : <FormularioAutenticacao aoEntrar={iniciarSessao} mensagem={mensagem} definirMensagem={definirMensagem} />}
       </main>
     </div>
   );

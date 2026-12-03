@@ -1,10 +1,10 @@
-import { StrictMode as ModoEstrito } from "react";
-import { createRoot as criarRaiz } from "react-dom/client";
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
 import { Aplicacao } from "./Aplicacao";
 import "./style.css";
 
-criarRaiz(document.getElementById("raiz")).render(
-  <ModoEstrito>
+createRoot(document.getElementById("raiz")).render(
+  <StrictMode>
     <Aplicacao />
-  </ModoEstrito>
+  </StrictMode>
 );

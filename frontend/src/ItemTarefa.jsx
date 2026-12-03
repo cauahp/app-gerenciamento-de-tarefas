@@ -1,11 +1,11 @@
-import { useId as usarId, useState as usarEstado } from "react";
+import { useId, useState } from "react";
 import { FormularioTarefa } from "./FormularioTarefa";
 import { rotulosPrioridade } from "./prioridades";
 
 export function ItemTarefa({ item, tarefaId = item.id, nivel = 0, acoes, bloqueado, indice = 8, saindo = false, retornando = false }) {
-  const [modo, definirModo] = usarEstado(null);
-  const [expandida, definirExpandida] = usarEstado(false);
-  const idArvore = usarId();
+  const [modo, definirModo] = useState(null);
+  const [expandida, definirExpandida] = useState(false);
+  const idArvore = useId();
   const subtarefaId = nivel === 0 ? undefined : item.id;
   const filhos = item.subtarefas;
   const progresso = contarSubtarefas(filhos);

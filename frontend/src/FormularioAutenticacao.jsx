@@ -1,10 +1,10 @@
-import { useState as usarEstado } from "react";
+import { useState } from "react";
 import { autenticarUsuario, registrarUsuario } from "./autenticacaoApi";
 
 export function FormularioAutenticacao({ aoEntrar, mensagem, definirMensagem }) {
-  const [modo, definirModo] = usarEstado("login");
-  const [emailLogin, definirEmailLogin] = usarEstado("");
-  const [enviando, definirEnviando] = usarEstado(false);
+  const [modo, definirModo] = useState("login");
+  const [emailLogin, definirEmailLogin] = useState("");
+  const [enviando, definirEnviando] = useState(false);
   const cadastro = modo === "cadastro";
   const rota = cadastro ? "/autenticacao/registrar" : "/autenticacao/login";
 
