@@ -1,15 +1,15 @@
-import { useEffect as usarEfeito, useRef as usarReferencia, useState as usarEstado } from "react";
+import { useEffect, useRef, useState } from "react";
 import { alterarItem, criarSubtarefa, criarTarefa, excluirItem, listarTarefas } from "./tarefasApi";
 
 export function usarTarefas(token, aoExpirarSessao) {
-  const [lista, definirLista] = usarEstado({ tarefas: [], carregando: true, erro: null });
-  const [ordenacao, definirOrdenacao] = usarEstado("recentes");
-  const [revisao, definirRevisao] = usarEstado(0);
-  const [salvando, definirSalvando] = usarEstado(false);
-  const [mensagem, definirMensagem] = usarEstado(null);
-  const gravacaoAtual = usarReferencia(null);
+  const [lista, definirLista] = useState({ tarefas: [], carregando: true, erro: null });
+  const [ordenacao, definirOrdenacao] = useState("recentes");
+  const [revisao, definirRevisao] = useState(0);
+  const [salvando, definirSalvando] = useState(false);
+  const [mensagem, definirMensagem] = useState(null);
+  const gravacaoAtual = useRef(null);
 
-  usarEfeito(() => {
+  useEffect(() => {
     const consulta = new AbortController();
     listarTarefas(ordenacao, { token, sinal: consulta.signal })
       .then(tarefas => {
@@ -23,7 +23,7 @@ export function usarTarefas(token, aoExpirarSessao) {
     return () => consulta.abort();
   }, [ordenacao, revisao, token, aoExpirarSessao]);
 
-  usarEfeito(() => () => gravacaoAtual.current?.abort(), []);
+  useEffect(() => () => gravacaoAtual.current?.abort(), []);
 
   function atualizarLista() {
     definirLista(anterior => ({ ...anterior, carregando: true, erro: null }));

@@ -1,8 +1,8 @@
-import { useId as usarId } from "react";
+import { useId } from "react";
 import { rotulosPrioridade } from "./prioridades";
 
 export function FormularioTarefa({ nome, item, textoBotao, bloqueado, aoSalvar, aoCancelar }) {
-  const id = usarId();
+  const id = useId();
 
   async function enviar(evento) {
     evento.preventDefault();

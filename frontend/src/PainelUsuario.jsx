@@ -1,4 +1,4 @@
-import { useEffect as usarEfeito, useState as usarEstado } from "react";
+import { useEffect, useState } from "react";
 import { FormularioTarefa } from "./FormularioTarefa";
 import { ItemTarefa } from "./ItemTarefa";
 import { usarTarefas } from "./usarTarefas";
@@ -6,8 +6,8 @@ import "./painel.css";
 
 export function PainelUsuario({ perfil, token, aoExpirarSessao, aoSair }) {
   const { tarefas, carregando, erro, mensagem, salvando, ordenacao, selecionarOrdenacao, atualizarLista, acoes } = usarTarefas(token, aoExpirarSessao);
-  const [exclusao, definirExclusao] = usarEstado(null);
-  const [restaurada, definirRestaurada] = usarEstado(null);
+  const [exclusao, definirExclusao] = useState(null);
+  const [restaurada, definirRestaurada] = useState(null);
   const visiveis = tarefas.filter(tarefa => tarefa.id !== exclusao?.id);
   const bloqueado = carregando || salvando;
   const concluidas = visiveis.filter(tarefa => tarefa.concluida).length;
@@ -18,7 +18,7 @@ export function PainelUsuario({ perfil, token, aoExpirarSessao, aoSair }) {
   const primeiroNome = perfil.nome.trim().split(/\s+/)[0];
   const excluir = acoes.excluir;
 
-  usarEfeito(() => {
+  useEffect(() => {
     if (!exclusao || bloqueado) return;
     const prazo = window.setTimeout(async () => {
       definirExclusao(null);
